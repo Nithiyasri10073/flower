@@ -76,6 +76,23 @@ h1 em { color: var(--gold); font-weight: 500; }
 .decoration-option:hover { border-color: rgba(243, 211, 148, .48); transform: translateY(-1px); }
 .decoration-option[aria-pressed="true"] { border-color: rgba(243, 211, 148, .8); color: #fff1ca; background: rgba(243, 211, 148, .11); box-shadow: inset 0 0 15px rgba(243, 211, 148, .05); }
 .decoration-option:focus-visible, .cancel-decoration:focus-visible, .christmas-tree:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.decoration-customizer { margin-top: 13px; padding-top: 11px; border-top: 1px solid rgba(235, 239, 225, .1); }
+.customizer-label { display: flex; align-items: baseline; gap: 7px; color: #d7ddd4; font-size: 10px; font-weight: 600; }
+.customizer-label span:last-child { color: #889590; font-size: 9px; font-weight: 400; }
+.decoration-colors { display: flex; gap: 9px; margin: 8px 0 12px; }
+.color-option { display: grid; width: 28px; height: 28px; padding: 3px; place-items: center; border: 1px solid transparent; border-radius: 50%; background: transparent; cursor: pointer; touch-action: manipulation; }
+.color-option span { width: 19px; height: 19px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 50%; box-shadow: inset -3px -3px 6px rgba(0, 0, 0, .22), 0 0 8px color-mix(in srgb, currentColor 32%, transparent); }
+.color-option[data-color="gold"] span { background: #f3c878; }
+.color-option[data-color="berry"] span { background: #df7d8b; }
+.color-option[data-color="frost"] span { background: #a9d8e8; }
+.color-option[data-color="mint"] span { background: #8bc9a6; }
+.color-option[data-color="violet"] span { background: #c5a6e4; }
+.color-option[aria-pressed="true"] { border-color: #fff0c1; box-shadow: 0 0 0 2px rgba(243, 211, 148, .18), 0 0 14px rgba(243, 211, 148, .16); }
+.color-option:focus-visible, .finish-option:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.finish-label { margin-bottom: 7px; }
+.decoration-finishes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.finish-option { min-height: 31px; border: 1px solid rgba(227, 233, 223, .12); border-radius: 8px; color: #aeb9b1; background: rgba(3, 13, 21, .3); cursor: pointer; font-size: 9px; touch-action: manipulation; transition: background .2s, border-color .2s, color .2s; }
+.finish-option[aria-pressed="true"] { border-color: rgba(243, 211, 148, .65); color: #f5dfac; background: rgba(243, 211, 148, .09); }
 .decoration-message { min-height: 14px; margin: 10px 0 0; color: #c8b880; font-size: 10px; line-height: 1.4; }
 .cancel-decoration { margin-top: 10px; padding: 5px 9px; border: 1px solid rgba(227, 233, 223, .18); border-radius: 7px; color: #bbc5bc; background: transparent; cursor: pointer; font-size: 10px; }
 .cancel-decoration:hover { border-color: rgba(243, 211, 148, .5); color: #fff1ca; }
@@ -84,7 +101,7 @@ h1 em { color: var(--gold); font-weight: 500; }
 .privacy-note span { margin-right: 5px; color: #d3b982; }
 
 .tree-scene { position: relative; display: flex; min-height: 650px; align-items: center; justify-content: center; perspective: 1000px; }
-.scene-glow { position: absolute; top: 17%; left: 50%; width: 440px; height: 480px; border-radius: 50%; background: radial-gradient(ellipse, rgba(95, 155, 110, .18), rgba(32, 90, 67, .06) 45%, transparent 72%); filter: blur(18px); transform: translateX(-50%); }
+.scene-glow { position: absolute; top: 17%; left: 50%; width: 470px; height: 500px; border-radius: 50%; background: radial-gradient(ellipse at 44% 42%, rgba(120, 194, 130, .2), rgba(61, 123, 111, .1) 38%, rgba(76, 80, 119, .06) 60%, transparent 74%); filter: blur(21px); transform: translateX(-50%); }
 .moon { position: absolute; top: 10%; right: 12%; width: 52px; height: 52px; border-radius: 50%; background: #f8e6b7; box-shadow: 0 0 40px rgba(248, 230, 183, .22); opacity: .8; }
 .moon::after { position: absolute; top: -8px; left: 15px; width: 52px; height: 52px; border-radius: 50%; background: #101b28; content: ""; }
 .star-dust { position: absolute; inset: 4% 1% 9%; color: #f1d89d; pointer-events: none; }
@@ -110,12 +127,13 @@ h1 em { color: var(--gold); font-weight: 500; }
 .wish-ornament:hover .bauble-glow, .wish-ornament:focus .bauble-glow { opacity: .95; }
 .tree-scene.placing-decoration .christmas-tree { cursor: crosshair; }
 .tree-decoration { pointer-events: none; }
-.tree-decoration .decoration-glow { opacity: .5; }
-.tree-decoration[data-type="garland"] path { fill: none; stroke: #f4d18c; stroke-linecap: round; stroke-width: 4; }
-.tree-decoration[data-type="garland"] circle { fill: #f6df9a; filter: url(#soft-glow); }
-.tree-decoration[data-type="light"] circle:last-child { stroke: #fff4d1; stroke-width: 1; }
+.tree-decoration .decoration-glow { opacity: .15; transition: opacity .25s; }
+.tree-decoration[data-style="glow"] .decoration-glow { opacity: .82; animation: ornament-pulse 2.3s ease-in-out infinite alternate; }
+.tree-decoration[data-style="sparkle"] .decoration-glow { opacity: .4; }
+.tree-decoration[data-style="sparkle"] .decoration-sparkle { animation: sparkle-pop 2.4s ease-in-out infinite alternate; }
+.tree-decoration[data-type="garland"] circle { filter: url(#soft-glow); }
 .tree-decoration[data-type="bauble"] .decoration-shine { fill: #fff9e7; opacity: .8; }
-.tree-decoration[data-type="star"] path { fill: #ffe5a0; stroke: #fff4cc; stroke-width: 1; }
+.branch-snow { fill: none; stroke: #e6f0dc; stroke-linecap: round; stroke-opacity: .58; stroke-width: 3; }
 .wish-popover { position: absolute; top: 41%; left: 51%; z-index: 4; width: min(240px, 72vw); padding: 22px 22px 19px; border: 1px solid rgba(243, 211, 148, .35); border-radius: 15px; background: rgba(15, 29, 37, .96); box-shadow: 0 16px 48px rgba(0, 0, 0, .48), 0 0 28px rgba(243, 211, 148, .1); animation: pop-in .2s ease-out; }
 .wish-popover[hidden] { display: none; }
 .close-popover { position: absolute; top: 8px; right: 11px; padding: 0; border: 0; color: #aeb8af; background: transparent; cursor: pointer; font-size: 22px; line-height: 1; }
@@ -132,6 +150,8 @@ h1 em { color: var(--gold); font-weight: 500; }
 @keyframes snowfall { to { transform: translateY(320px); } }
 @keyframes twinkle { from { opacity: .3; transform: scale(.8); } to { opacity: .95; transform: scale(1.15); } }
 @keyframes bulb-twinkle { from { opacity: .68; } to { opacity: 1; } }
+@keyframes ornament-pulse { from { opacity: .45; } to { opacity: .95; } }
+@keyframes sparkle-pop { from { opacity: .5; transform: scale(.8); } to { opacity: 1; transform: scale(1.12); } }
 @keyframes star-pulse { from { transform: scale(.98); } to { transform: scale(1.04); } }
 @keyframes float-tree { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-7px) scale(1.008); } }
 @keyframes pop-in { from { opacity: 0; transform: translateY(5px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }

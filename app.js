@@ -12,6 +12,8 @@ const formMessage = document.querySelector("#form-message");
 const ornaments = document.querySelector("#ornaments");
 const decorationLayer = document.querySelector("#decorations");
 const decorationButtons = [...document.querySelectorAll(".decoration-option")];
+const colorButtons = [...document.querySelectorAll(".color-option")];
+const finishButtons = [...document.querySelectorAll(".finish-option")];
 const decorationCount = document.querySelector("#decoration-count");
 const decorationMessage = document.querySelector("#decoration-message");
 const cancelDecoration = document.querySelector("#cancel-decoration");
@@ -27,6 +29,20 @@ const popoverAuthor = document.querySelector("#popover-author");
 const closePopover = document.querySelector("#close-popover");
 const svgNamespace = "http://www.w3.org/2000/svg";
 const ornamentColors = ["#f3c878", "#d99781", "#adc9d1", "#c5a6d4", "#e8d89c", "#e9a1a1"];
+const decorationColors = {
+  gold: { value: "#f3c878", label: "Gold" },
+  berry: { value: "#df7d8b", label: "Berry" },
+  frost: { value: "#a9d8e8", label: "Frost" },
+  mint: { value: "#8bc9a6", label: "Mint" },
+  violet: { value: "#c5a6e4", label: "Violet" }
+};
+const decorationStyles = {
+  classic: "Classic",
+  glow: "Glow",
+  sparkle: "Sparkle"
+};
+let selectedDecorationColor = "gold";
+let selectedDecorationStyle = "classic";
 const decorationNames = {
   light: "light",
   garland: "garland",
@@ -64,7 +80,9 @@ function validDecoration(decoration) {
     decoration.x >= 80 &&
     decoration.x <= 420 &&
     decoration.y >= 55 &&
-    decoration.y <= 550;
+    decoration.y <= 550 &&
+    (decoration.color === undefined || Object.prototype.hasOwnProperty.call(decorationColors, decoration.color)) &&
+    (decoration.style === undefined || Object.prototype.hasOwnProperty.call(decorationStyles, decoration.style));
 }
 
 function readTreeData() {
@@ -86,7 +104,14 @@ function readTreeData() {
     }
     return {
       wishes: parsed.wishes.filter(validWish).slice(0, MAX_WISHES),
-      decorations: parsed.decorations.filter(validDecoration).slice(0, MAX_DECORATIONS)
+      decorations: parsed.decorations
+        .filter(validDecoration)
+        .slice(0, MAX_DECORATIONS)
+        .map((decoration) => ({
+          ...decoration,
+          color: decoration.color || "gold",
+          style: decoration.style || "classic"
+        }))
     };
   } catch (error) {
     console.error("Could not load saved tree data.", error);
@@ -175,35 +200,40 @@ function renderWishes() {
   });
 }
 
-function renderDecoration(decoration, index) {
-  const color = ornamentColors[index % ornamentColors.length];
+function renderDecoration(decoration) {
+  const colorName = decoration.color || "gold";
+  const color = decorationColors[colorName].value;
+  const style = decoration.style || "classic";
   const group = svgElement("g", {
     class: "tree-decoration",
     "data-type": decoration.type,
+    "data-style": style,
     transform: `translate(${decoration.x} ${decoration.y})`,
     "aria-label": `Added ${decoration.type}`
   });
   const title = svgElement("title");
   title.textContent = `Added ${decoration.type}`;
-  group.append(title);
+  const glowSize = decoration.type === "garland" ? 36 : decoration.type === "snowman" ? 20 : 16;
+  group.append(
+    title,
+    svgElement("circle", { class: "decoration-glow", r: glowSize, fill: color, filter: "url(#soft-glow)" })
+  );
 
   if (decoration.type === "light") {
     group.append(
-      svgElement("circle", { class: "decoration-glow", r: 12, fill: "#f8e6a5", filter: "url(#soft-glow)" }),
       svgElement("rect", { x: -2, y: -7, width: 4, height: 3, rx: 1, fill: "#f7e6bd" }),
-      svgElement("circle", { r: 4.5, fill: "#fff0a8" })
+      svgElement("circle", { class: "decoration-body", r: 4.5, fill: color }),
+      svgElement("circle", { cx: -1.5, cy: -1.5, r: 1.2, fill: "#fffaf0" })
     );
   } else if (decoration.type === "bauble") {
     group.append(
-      svgElement("circle", { class: "decoration-glow", r: 16, fill: color, filter: "url(#soft-glow)" }),
       svgElement("rect", { x: -3, y: -11, width: 6, height: 4, rx: 1, fill: "#f7e6bd" }),
-      svgElement("circle", { r: 8, fill: color, stroke: "#fff4d1", "stroke-width": 1 }),
+      svgElement("circle", { class: "decoration-body", r: 8, fill: color, stroke: "#fff4d1", "stroke-width": 1 }),
       svgElement("ellipse", { class: "decoration-shine", cx: -2.5, cy: -2.5, rx: 1.8, ry: 3 })
     );
   } else if (decoration.type === "star") {
     group.append(
-      svgElement("circle", { class: "decoration-glow", r: 19, fill: "#f8e6a5", filter: "url(#soft-glow)" }),
-      svgElement("path", { d: "M0-13 3-4 12-4 5 1 8 10 0 5-8 10-5 1-12-4-3-4Z" })
+      svgElement("path", { class: "decoration-body", d: "M0-13 3-4 12-4 5 1 8 10 0 5-8 10-5 1-12-4-3-4Z", fill: color, stroke: "#fff4cc", "stroke-width": 1 })
     );
   } else if (decoration.type === "snowman") {
     group.append(
@@ -213,28 +243,32 @@ function renderDecoration(decoration, index) {
       svgElement("circle", { cx: -2, cy: -8, r: 1, fill: "#33444a" }),
       svgElement("circle", { cx: 2, cy: -8, r: 1, fill: "#33444a" }),
       svgElement("path", { d: "M-1-5 7-3-1-2Z", fill: "#e99555" }),
-      svgElement("path", { d: "M-6-1Q0 2 6-1L5 2Q0 5-5 2Z", fill: "#bd6259" }),
-      svgElement("rect", { x: -6, y: -15, width: 12, height: 3, rx: 1, fill: "#bd6259" }),
+      svgElement("path", { d: "M-6-1Q0 2 6-1L5 2Q0 5-5 2Z", fill: color }),
+      svgElement("rect", { x: -6, y: -15, width: 12, height: 3, rx: 1, fill: color }),
       svgElement("rect", { x: -4, y: -22, width: 8, height: 8, rx: 1, fill: "#26383a" })
     );
   } else if (decoration.type === "gift") {
     group.append(
-      svgElement("rect", { x: -10, y: -7, width: 20, height: 16, rx: 2, fill: "#bd6259", stroke: "#f2d394", "stroke-width": 1 }),
-      svgElement("rect", { x: -12, y: -10, width: 24, height: 5, rx: 2, fill: "#d98a68" }),
-      svgElement("path", { d: "M0-10V9M-10-1H10M0-10C-10-19-12-8-3-8M0-10C10-19 12-8 3-8", fill: "none", stroke: "#f2d394", "stroke-width": 2, "stroke-linecap": "round" })
+      svgElement("rect", { class: "decoration-body", x: -10, y: -7, width: 20, height: 16, rx: 2, fill: color, stroke: "#f2d394", "stroke-width": 1 }),
+      svgElement("rect", { x: -12, y: -10, width: 24, height: 5, rx: 2, fill: color }),
+      svgElement("path", { d: "M0-10V9M-10-1H10M0-10C-10-19-12-8-3-8M0-10C10-19 12-8 3-8", fill: "none", stroke: "#fff0c1", "stroke-width": 2, "stroke-linecap": "round" })
     );
   } else if (decoration.type === "fireworks") {
     group.append(
-      svgElement("circle", { class: "decoration-glow", r: 20, fill: "#d8a6d9", filter: "url(#soft-glow)" }),
-      svgElement("path", { d: "M0-16V-8M0 8V16M-16 0H-8M8 0H16M-11-11l6 6m10 0 6-6m-22 22 6-6m10 0 6 6", fill: "none", stroke: "#f2d394", "stroke-width": 2, "stroke-linecap": "round" }),
-      svgElement("circle", { r: 3, fill: "#fff2c2" })
+      svgElement("path", { d: "M0-16V-8M0 8V16M-16 0H-8M8 0H16M-11-11l6 6m10 0 6-6m-22 22 6-6m10 0 6 6", fill: "none", stroke: color, "stroke-width": 2, "stroke-linecap": "round" }),
+      svgElement("circle", { r: 3, fill: color, stroke: "#fff2c2", "stroke-width": 1 })
     );
   } else {
     group.append(
-      svgElement("path", { d: "M-32-3 Q-17 17 0 5 T32-3" }),
-      svgElement("circle", { cx: -21, cy: 8, r: 2.5 }),
-      svgElement("circle", { cy: 6, r: 2.5 }),
-      svgElement("circle", { cx: 21, cy: 0, r: 2.5 })
+      svgElement("path", { d: "M-32-3 Q-17 17 0 5 T32-3", fill: "none", stroke: color, "stroke-width": 4, "stroke-linecap": "round" }),
+      svgElement("circle", { cx: -21, cy: 8, r: 2.5, fill: color }),
+      svgElement("circle", { cy: 6, r: 2.5, fill: color }),
+      svgElement("circle", { cx: 21, cy: 0, r: 2.5, fill: color })
+    );
+  }
+  if (style === "sparkle") {
+    group.append(
+      svgElement("path", { class: "decoration-sparkle", d: "M-13-15l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5ZM15 8l1.3 3.5 3.7 1.3-3.7 1.3L15 18l-1.3-3.9-3.7-1.3 3.7-1.3Z", fill: "#fff8d9" })
     );
   }
   decorationLayer.append(group);
@@ -280,10 +314,15 @@ function setActiveDecoration(type) {
   treeInstruction.innerHTML = isPlacing
     ? `<span aria-hidden="true">✧</span> Tap the tree to place a ${decorationNames[type]}`
     : '<span aria-hidden="true">✧</span> Tap a light to read a wish';
-  decorationMessage.textContent = isPlacing
-    ? `Tap a branch to place your ${decorationNames[type]}.`
-    : "Choose a decoration, then tap a spot on the tree.";
+  updateDecorationMessage();
   if (isPlacing) treeSvg.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function updateDecorationMessage() {
+  const isPlacing = activeDecoration !== null;
+  decorationMessage.textContent = isPlacing
+    ? `Tap a branch to place your ${decorationColors[selectedDecorationColor].label.toLowerCase()} ${decorationStyles[selectedDecorationStyle].toLowerCase()} ${decorationNames[activeDecoration]}.`
+    : `${decorationColors[selectedDecorationColor].label} ${decorationStyles[selectedDecorationStyle].toLowerCase()} selected for your next decoration.`;
 }
 
 function placeFromPointer(event) {
@@ -312,7 +351,14 @@ function placeDecoration(x, y) {
     return;
   }
 
-  const decoration = { id: crypto.randomUUID(), type: activeDecoration, x: Math.round(x), y: Math.round(y) };
+  const decoration = {
+    id: crypto.randomUUID(),
+    type: activeDecoration,
+    color: selectedDecorationColor,
+    style: selectedDecorationStyle,
+    x: Math.round(x),
+    y: Math.round(y)
+  };
   decorations = [...decorations, decoration];
   if (!saveTreeData()) {
     decorations = decorations.slice(0, -1);
@@ -320,8 +366,24 @@ function placeDecoration(x, y) {
     return;
   }
   renderTree();
-  decorationMessage.textContent = `Your ${decoration.type} is glowing on the tree. Place another or choose Done placing.`;
+  decorationMessage.textContent = `Your ${decorationColors[decoration.color].label.toLowerCase()} ${decorationStyles[decoration.style].toLowerCase()} ${decoration.type} is glowing. Place another or choose Done placing.`;
 }
+
+colorButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    selectedDecorationColor = button.dataset.color;
+    colorButtons.forEach((option) => option.setAttribute("aria-pressed", String(option === button)));
+    updateDecorationMessage();
+  });
+});
+
+finishButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    selectedDecorationStyle = button.dataset.style;
+    finishButtons.forEach((option) => option.setAttribute("aria-pressed", String(option === button)));
+    updateDecorationMessage();
+  });
+});
 
 decorationButtons.forEach((button) => {
   button.addEventListener("click", () => {
