@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101b28">
+    <meta name="description" content="Leave a little light on the tree. Add a Christmas wish and let it shine.">
+    <title>Wish Upon a Tree</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="snow" aria-hidden="true"></div>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Wish Upon a Tree home">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span>little wishes</span>
+        </a>
+        <div class="tree-count"><span class="status-dot"></span><span id="wish-count">0 wishes glowing</span></div>
+      </header>
+
+      <section class="experience" aria-labelledby="page-title">
+        <div class="intro">
+          <p class="eyebrow"><span aria-hidden="true">✦</span> A small bit of Christmas magic</p>
+          <h1 id="page-title">Wish upon<br>a <em>tree.</em></h1>
+          <p class="intro-copy">Every light holds a little hope. Leave a wish for someone you love, for the world, or just for you.</p>
+
+          <form id="wish-form" class="wish-form">
+            <label for="wish-input">Your wish</label>
+            <textarea id="wish-input" name="wish" maxlength="120" rows="3" placeholder="I wish for a little more kindness..." required></textarea>
+            <div class="form-meta"><span id="char-count">0 / 120</span><span>Make it a good one ✨</span></div>
+            <label for="name-input" class="name-label">From <span>(optional)</span></label>
+            <input id="name-input" name="name" maxlength="32" placeholder="Your name">
+            <button type="submit" class="add-button"><span>Add your wish</span><span aria-hidden="true">↗</span></button>
+            <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+          </form>
+
+          <section class="decoration-tools" aria-labelledby="decoration-title">
+            <div class="decoration-heading">
+              <h2 id="decoration-title">Decorate the branches</h2>
+              <span id="decoration-count">0 added</span>
+            </div>
+            <p class="decoration-help">Choose a decoration, then tap a spot on the tree.</p>
+            <div class="decoration-options" role="group" aria-label="Choose a tree decoration">
+              <button class="decoration-option" type="button" data-decoration="light" aria-pressed="false"><span aria-hidden="true">●</span> Lights</button>
+              <button class="decoration-option" type="button" data-decoration="garland" aria-pressed="false"><span aria-hidden="true">〰</span> Garland</button>
+              <button class="decoration-option" type="button" data-decoration="bauble" aria-pressed="false"><span aria-hidden="true">◉</span> Bauble</button>
+              <button class="decoration-option" type="button" data-decoration="star" aria-pressed="false"><span aria-hidden="true">✦</span> Star</button>
+              <button class="decoration-option" type="button" data-decoration="snowman" aria-pressed="false"><span aria-hidden="true">☃</span> Snowman</button>
+              <button class="decoration-option" type="button" data-decoration="gift" aria-pressed="false"><span aria-hidden="true">▣</span> Gift</button>
+              <button class="decoration-option" type="button" data-decoration="fireworks" aria-pressed="false"><span aria-hidden="true">✹</span> Fireworks</button>
+            </div>
+            <p id="decoration-message" class="decoration-message" role="status" aria-live="polite">A little sparkle is just a tap away.</p>
+            <button id="cancel-decoration" class="cancel-decoration" type="button" hidden>Done placing</button>
+          </section>
+
+          <p class="privacy-note"><span aria-hidden="true">♡</span> Wishes stay on this device.</p>
+        </div>
+
+        <div class="tree-scene">
+          <div class="scene-glow" aria-hidden="true"></div>
+          <div class="moon" aria-hidden="true"></div>
+          <div class="star-dust" aria-hidden="true"><i>✦</i><i>·</i><i>✧</i><i>·</i><i>✦</i><i>·</i></div>
+          <div class="tree-wrap">
+            <svg id="christmas-tree" class="christmas-tree" viewBox="0 0 500 620" role="group" aria-labelledby="tree-title" aria-describedby="tree-description" tabindex="0">
+              <title id="tree-title">A Christmas tree decorated with wishes</title>
+              <desc id="tree-description">Click a glowing ornament to read its wish. Choose a decoration and click the tree to place it.</desc>
+              <defs>
+                <linearGradient id="pine" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#164b37"/>
+                  <stop offset=".34" stop-color="#3d8759"/>
+                  <stop offset=".57" stop-color="#27704c"/>
+                  <stop offset="1" stop-color="#0e3e2e"/>
+                </linearGradient>
+                <linearGradient id="pine-light" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#77b77d" stop-opacity=".72"/>
+                  <stop offset="1" stop-color="#327c59" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0">
+                  <stop stop-color="#68422e"/>
+                  <stop offset=".5" stop-color="#a96b41"/>
+                  <stop offset="1" stop-color="#68422e"/>
+                </linearGradient>
+                <radialGradient id="star-glow">
+                  <stop stop-color="#fff5c3" stop-opacity=".65"/>
+                  <stop offset="1" stop-color="#fff5c3" stop-opacity="0"/>
+                </radialGradient>
+                <filter id="soft-glow" x="-100%" y="-100%" width="300%" height="300%">
+                  <feGaussianBlur stdDeviation="7" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+              <ellipse cx="250" cy="572" rx="143" ry="17" fill="#061a19" opacity=".65"/>
+              <ellipse cx="250" cy="566" rx="125" ry="12" fill="#d7e8d0" opacity=".62"/>
+              <path d="M225 467h50v91h-50z" fill="url(#trunk)"/>
+              <path d="M239 474h7v77h-7z" fill="#d69a5e" opacity=".35"/>
+              <path d="M250 45C226 115 205 180 170 245c30-8 55-12 80-9 25-3 50 1 80 9-35-65-56-130-80-200Z" fill="url(#pine)" stroke="#77a77a" stroke-opacity=".23" stroke-width="2"/>
+              <path d="M250 45C226 115 205 180 170 245c30-8 55-12 80-9 25-3 50 1 80 9-35-65-56-130-80-200Z" fill="url(#pine-light)" opacity=".26"/>
+              <path d="M250 145c-30 85-71 170-115 260 42-12 80-16 115-10 35-6 73-2 115 10-44-90-85-175-115-260Z" fill="url(#pine)" stroke="#77a77a" stroke-opacity=".25" stroke-width="2"/>
+              <path d="M250 145c-30 85-71 170-115 260 42-12 80-16 115-10 35-6 73-2 115 10-44-90-85-175-115-260Z" fill="url(#pine-light)" opacity=".24"/>
+              <path d="M250 260c-38 80-88 180-150 270 53-16 103-22 150-12 47-10 97-4 150 12-62-90-112-190-150-270Z" fill="url(#pine)" stroke="#77a77a" stroke-opacity=".24" stroke-width="2"/>
+              <path d="M250 260c-38 80-88 180-150 270 53-16 103-22 150-12 47-10 97-4 150 12-62-90-112-190-150-270Z" fill="url(#pine-light)" opacity=".22"/>
+              <path d="M250 45c24 70 45 135 80 200-30-8-55-12-80-9Z" fill="#082f26" opacity=".28"/>
+              <path d="M250 145c30 85 71 170 115 260-42-12-80-16-115-10Z" fill="#082f26" opacity=".3"/>
+              <path d="M250 260c38 80 88 180 150 270-53-16-103-22-150-12Z" fill="#082f26" opacity=".32"/>
+              <path d="M250 45c24 70 45 135 80 200M250 145c30 85 71 170 115 260M250 260c38 80 88 180 150 270" fill="none" stroke="#92c17d" stroke-opacity=".24" stroke-width="2"/>
+              <path d="M196 181c30 17 42 21 55 27 38 18 42 30 40 48-2 17-28 28-43 39-19 14-32 28-25 43 7 17 34 22 51 31 26 15 34 27 28 44-5 14-26 26-44 37-21 13-34 25-32 42" fill="none" stroke="#f4d18c" stroke-opacity=".72" stroke-width="3"/>
+              <path d="M303 179c-29 17-39 24-53 33-24 16-31 28-27 42" fill="none" stroke="#f4d18c" stroke-opacity=".5" stroke-width="2"/>
+              <g class="tree-bulbs" aria-hidden="true" filter="url(#soft-glow)">
+                <circle cx="211" cy="203" r="4" fill="#f3a77f"/><circle cx="271" cy="231" r="4" fill="#f6dc94"/>
+                <circle cx="300" cy="259" r="4" fill="#b9d8e6"/><circle cx="241" cy="284" r="4" fill="#f3a77f"/>
+                <circle cx="200" cy="316" r="4" fill="#f6dc94"/><circle cx="277" cy="347" r="4" fill="#c6a9d8"/>
+                <circle cx="322" cy="379" r="4" fill="#f3a77f"/><circle cx="231" cy="409" r="4" fill="#b9d8e6"/>
+                <circle cx="178" cy="448" r="4" fill="#f6dc94"/><circle cx="292" cy="467" r="4" fill="#f3a77f"/>
+                <circle cx="349" cy="493" r="4" fill="#c6a9d8"/>
+              </g>
+              <g class="tree-topper" filter="url(#soft-glow)">
+                <circle cx="250" cy="48" r="31" fill="url(#star-glow)"/>
+                <path d="m250 19 7 19 20 1-15 12 5 19-17-11-17 11 5-19-15-12 20-1Z" fill="#ffe5a0" stroke="#fff4cc" stroke-width="2"/>
+              </g>
+              <g id="decorations" aria-label="Visitor-added decorations"></g>
+              <g id="ornaments" aria-label="Wish ornaments"></g>
+            </svg>
+            <button id="tree-placement-target" class="tree-placement-target" type="button" aria-label="Place selected decoration on the tree" hidden></button>
+            <div id="wish-popover" class="wish-popover" hidden>
+              <button id="close-popover" class="close-popover" type="button" aria-label="Close wish">×</button>
+              <span class="popover-sparkle" aria-hidden="true">✦</span>
+              <p id="popover-wish"></p>
+              <span id="popover-author" class="popover-author"></span>
+            </div>
+          </div>
+          <p id="tree-instruction" class="tree-caption"><span aria-hidden="true">✧</span> Tap a light to read a wish</p>
+          <div class="ground-shadow" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <footer class="footer"><span>Made of wishes &amp; winter light</span><span aria-hidden="true">✳</span><span>Pass a little wonder along</span></footer>
+    </main>
+  </body>
+</html>
